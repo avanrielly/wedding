@@ -18,7 +18,10 @@
               = f.radio_button :confirmed, :false
               = f.label :no
               #hidden{style: 'display: none'}
-                = f.label :invites, "You have <b>#{@invite.invites}</b> total invites.  How many are coming?".html_safe
+                = f.label :coming do
+                  You have
+                  %b= @invite.invites
+                  total invites.  How many are coming?
                 = f.text_field :coming
                 = f.label :people, "Who is coming to the wedding? This is helpful so we can create place cards."
                 = f.text_area :people, rows: 4
@@ -26,11 +29,3 @@
                 = f.text_area :comments, rows: 6
               %div
                 = f.submit :Submit, class: "button large"
-:javascript
-  $('#invite_confirmed_true').on('click', function(){
-    $('#hidden').css('display', 'block');
-  });
-
-  $('#invite_confirmed_false').on('click', function(){
-    $('#hidden').css('display', 'none');
-  });

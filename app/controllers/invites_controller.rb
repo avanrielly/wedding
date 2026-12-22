@@ -1,13 +1,19 @@
+require "csv"
+
 class InvitesController < ApplicationController
-  require 'csv'
+  # The guest list and the CSV import are for the couple only. Guests look up and edit their own invite.
+  http_basic_authenticate_with name: Rails.application.credentials.dig(:admin, :username).to_s,
+                               password: Rails.application.credentials.dig(:admin, :password).to_s,
+                               only: %i[import batch results]
+
   def index
-    if params[:email]
-      invite = Invite.joins(:guests).find_by(guests: {email: params[:email].downcase})
-      if invite
-        redirect_to edit_invite_path(invite)
-      else
-        flash.now.alert = "#{params[:email]} is not registered to an invite.  Please try another one or contact us."
-      end
+    return if params[:email].blank?
+
+    invite = Invite.joins(:guests).find_by(guests: { email: params[:email].strip.downcase })
+    if invite
+      redirect_to edit_invite_path(invite)
+    else
+      flash.now.alert = "#{params[:email]} is not registered to an invite.  Please try another one or contact us."
     end
   end
 
@@ -17,11 +23,12 @@ class InvitesController < ApplicationController
 
   def update
     @invite = Invite.find(params[:id])
-    if params[:invite][:coming].to_i > @invite.invites
+    if invite_params[:coming].to_i > @invite.invites
       flash.alert = "There is limited space for the reception and you are limited to #{@invite.invites} invites."
       return redirect_to edit_invite_path(@invite)
     end
-    if @invite.update_attributes(invite_params)
+
+    if @invite.update(invite_params)
       flash.notice = "You have successfully RSVP'd."
       redirect_to root_path
     else
@@ -30,24 +37,38 @@ class InvitesController < ApplicationController
     end
   end
 
-  def invite_params
-    params.require(:invite).permit(:confirmed, :comments, :people, :coming)
-  end
+  def import; end
 
   def batch
-    CSV.foreach(params[:csv].path, headers: true) do |row|
-      Rails.logger.debug row.inspect
-      guests = [Guest.new(email: row["email"], name: row["name"])]
-      if row["spouse_email"]
-      guests << Guest.new(email: row["spouse_email"], name: row["spouse_name"])
-      end
-      invite = Invite.create(invites: row["invites"], guests: guests)
+    if params[:csv].blank?
+      flash.alert = "Choose a CSV file to import."
+      return redirect_to import_invites_path
     end
+
+    count = 0
+    Invite.transaction do
+      CSV.foreach(params[:csv].path, headers: true) do |row|
+        guests = [ Guest.new(email: row["email"]&.strip&.downcase, name: row["name"]) ]
+        if row["spouse_email"].present?
+          guests << Guest.new(email: row["spouse_email"].strip.downcase, name: row["spouse_name"])
+        end
+        Invite.create!(invites: row["invites"], guests: guests)
+        count += 1
+      end
+    end
+    flash.notice = "Imported #{count} invites."
+    redirect_to results_invites_path
   end
 
   def results
     @coming = Invite.includes(:guests).where(confirmed: true)
-    @declined = Invite.where(confirmed: false).includes(:guests)
-    @undecided = Invite.where(confirmed: nil).includes(:guests)
+    @declined = Invite.includes(:guests).where(confirmed: false)
+    @undecided = Invite.includes(:guests).where(confirmed: nil)
+  end
+
+  private
+
+  def invite_params
+    params.require(:invite).permit(:confirmed, :comments, :people, :coming)
   end
 end

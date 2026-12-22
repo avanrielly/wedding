@@ -1,15 +1,20 @@
 Rails.application.routes.draw do
-  get :story, to: 'home#view'
-  get :altitude, to: 'home#view'
-  get :wedding, to: 'home#view'
-  get :registry, to: 'home#view'
-  get :weekend, to: 'home#view'
-  resources :invites do
+  # Render's health check: 200 if the app boots with no exceptions, otherwise 500.
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  get :story, to: "home#story"
+  get :altitude, to: "home#altitude"
+  get :wedding, to: "home#wedding"
+  get :registry, to: "home#registry"
+  get :weekend, to: "home#weekend"
+
+  resources :invites, only: %i[index edit update] do
     collection do
       get :import
       post :batch
       get :results
     end
   end
+
   root "home#index"
 end

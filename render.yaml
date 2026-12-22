@@ -1,0 +1,21 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+#
+# One Docker web service on the free plan. The database is SQLite inside the container (storage/production.sqlite3).
+# The free plan has no persistent disk, so it starts empty on every deploy and restart; the pages don't need it.
+services:
+  - type: web
+    name: wedding
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: master
+    healthCheckPath: /up
+    # Deploy a push to master only after its GitHub checks (CI) pass. A red build never deploys.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Thruster listens on Render's port and proxies to Puma on TARGET_PORT (3000).
+      - key: HTTP_PORT
+        value: "10000"
+      # config/credentials/production.key
+      - key: RAILS_MASTER_KEY
+        sync: false
