@@ -45,6 +45,4 @@
 # JavaScript dependencies (importmap is used, but guard against stray installs).
 node_modules/
 
-# Ignore key files for decrypting credentials and more.
-/config/credentials/*.key
 

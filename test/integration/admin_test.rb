@@ -24,6 +24,18 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_equal %w[ada@example.com bob@example.com], Invite.find_by(invites: 2).guests.order(:name).pluck(:email)
   end
 
+  test "a bad CSV imports nothing" do
+    assert_no_difference -> { Invite.count } do
+      post batch_invites_path, params: { csv: fixture_file_upload("invites_missing_count.csv", "text/csv") },
+                               headers: auth
+    end
+    assert_redirected_to import_invites_path
+    assert_match(/Nothing was imported/, flash[:alert])
+
+    post batch_invites_path, params: { csv: "not a file" }, headers: auth
+    assert_redirected_to import_invites_path
+  end
+
   test "the results escape what guests typed" do
     Invite.create!(invites: 1, confirmed: true, coming: 1, people: "<script>alert(1)</script>\nBob",
                    guests: [ Guest.new(name: "Ada Guest", email: "ada@example.com") ])

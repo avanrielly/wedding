@@ -18,6 +18,18 @@ class RsvpTest < ActionDispatch::IntegrationTest
     assert_select ".callout.alert", /nobody@example.com is not registered/
   end
 
+  test "the RSVP form shows the invite's answer" do
+    @invite.update!(confirmed: true, coming: 1)
+
+    get edit_invite_path(@invite)
+
+    assert_response :success
+    assert_select "input#invite_confirmed_true[value=true][checked]"
+    assert_select "input#invite_confirmed_false[value=false]:not([checked])"
+    assert_select "label[for=invite_coming] b", "2"
+    assert_select "#hidden input#invite_coming[value='1']"
+  end
+
   test "a guest RSVPs" do
     patch invite_path(@invite), params: { invite: { confirmed: "true", coming: "2", people: "Ada\nBob" } }
 

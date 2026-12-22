@@ -2,8 +2,10 @@ require "csv"
 
 class InvitesController < ApplicationController
   # The guest list and the CSV import are for the couple only. Guests look up and edit their own invite.
-  http_basic_authenticate_with name: Rails.application.credentials.dig(:admin, :username).to_s,
-                               password: Rails.application.credentials.dig(:admin, :password).to_s,
+  # The bang readers raise when a setting is missing or blank, so the app fails to boot rather than accepting an empty
+  # username and password.
+  http_basic_authenticate_with name: Rails.application.credentials.admin!.username!,
+                               password: Rails.application.credentials.admin!.password!,
                                only: %i[import batch results]
 
   def index
@@ -40,7 +42,7 @@ class InvitesController < ApplicationController
   def import; end
 
   def batch
-    if params[:csv].blank?
+    unless params[:csv].respond_to?(:path)
       flash.alert = "Choose a CSV file to import."
       return redirect_to import_invites_path
     end
@@ -58,6 +60,9 @@ class InvitesController < ApplicationController
     end
     flash.notice = "Imported #{count} invites."
     redirect_to results_invites_path
+  rescue CSV::MalformedCSVError, ActiveRecord::ActiveRecordError => e
+    flash.alert = "Nothing was imported: #{e.message}"
+    redirect_to import_invites_path
   end
 
   def results
