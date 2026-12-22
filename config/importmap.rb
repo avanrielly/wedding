@@ -2,7 +2,6 @@
 
 pin "application"
 pin "foundation-sites" # @6.9.0
-# jQuery is vendored by hand from the npm package's dist-module/jquery.module.min.js: jspm's build imports a shared
-# chunk that `bin/importmap pin` doesn't download. To update it, copy that file from the new version's tarball
-# rather than re-pinning.
-pin "jquery" # @4.1.0
+# jQuery stays on 3.x: Foundation 6.9 (its last release) calls .sort() on jQuery objects, which jQuery 4 removed, and
+# that breaks the focus handling of its modals and menus.
+pin "jquery" # @3.7.1
