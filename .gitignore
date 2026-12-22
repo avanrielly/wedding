@@ -44,5 +44,3 @@
 
 # JavaScript dependencies (importmap is used, but guard against stray installs).
 node_modules/
-
-
