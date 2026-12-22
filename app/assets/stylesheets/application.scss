@@ -1,0 +1,18 @@
+@import "foundation_and_overrides";
+
+.card-image {
+  height: 257px;
+  width: 100%;
+  object-fit: cover;
+}
+
+.gallery {
+  height: 197px;
+  width: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.cursor {
+  cursor: pointer;
+}

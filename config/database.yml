@@ -1,26 +1,27 @@
-# SQLite version 3.x
+# SQLite. Versions 3.8.0 and up are supported.
 #   gem install sqlite3
 #
 #   Ensure the SQLite 3 gem is defined in your Gemfile
-#   gem 'sqlite3'
+#   gem "sqlite3"
 #
 default: &default
-  adapter: postgresql
-  encoding: unicode
-  pool: 5
-  username: aorielly
+  adapter: sqlite3
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
 
 development:
   <<: *default
-  database: wedding_development
+  database: storage/development.sqlite3
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: wedding_development_test
+  database: storage/test.sqlite3
 
+# On Render's free plan the disk is not persistent: the database starts empty on every deploy and restart. That's
+# acceptable here: RSVPs are over, and the pages that matter don't read the database.
 production:
   <<: *default
-  database: wedding
+  database: storage/production.sqlite3

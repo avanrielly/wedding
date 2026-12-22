@@ -15,7 +15,7 @@
             .cell.small-1
               = invite.coming
             .cell.small-3
-              = invite.people&.gsub("\r\n", '<br />')&.gsub("\n", '<br />')&.html_safe
+              = safe_join(invite.people.to_s.lines.map(&:chomp), tag.br)
             .cell.small-5
               = invite.comments
     .card

@@ -44,13 +44,3 @@
       %img#reveal-image
   %button.close-button{"aria-label" => "Close modal", "data-close" => "", :type => "button"}
     %span{"aria-hidden" => "true"} &#215;
-
-:javascript
-  $(document).on('turbolinks:load', function(){
-    $('.gallery').on('click', function(){
-      $('#reveal-image').attr('src', $(this).attr("src"));
-      $('#reveal-title').text($(this).attr("data-title"));
-      $('#reveal-details').text($(this).attr("data-details"));
-    });
-  });
-
